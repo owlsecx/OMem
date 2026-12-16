@@ -19,9 +19,7 @@ RAM dump · process maps · string mining · pattern search · entropy · heap �
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY.** Capture and analyse memory only on systems you own
-> or are explicitly authorized to investigate. Live capture **requires root**.
-> OMem keeps a chain-of-custody log of every action.
+> ⚠️ **AUTHORISED USE ONLY** — Capture and analyse memory only on systems you own or are explicitly authorized to investigate. Live capture **requires root**. OMem keeps a chain-of-custody log of every action. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -57,6 +55,12 @@ can re-run the analysis on the captured dump later.
 - **Offline mode** — analyse a saved `.raw` dump (`--offline`, may run without root)
 - **Reports** — JSON / CSV / TXT, chain-of-custody log, config persistence, dry-run
 - Interactive menu TUI + non-interactive CLI (`--offline`, `--list-dumps`)
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
 
 ## 📥 Install
 
