@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OMem
+Comment=Volatile memory forensic analyser
+Exec=OMem
+Icon=utilities-terminal
+Terminal=true
+Categories=Security;System;Utility;
+Keywords=memory;forensics;ram;dump;ioc;yara;owlsec;
