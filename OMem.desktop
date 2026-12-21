@@ -1,5 +1,6 @@
 [Desktop Entry]
 Type=Application
+Version=1.0
 Name=OMem
 Comment=Volatile memory forensic analyser
 Exec=OMem
