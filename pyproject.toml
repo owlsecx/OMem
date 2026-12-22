@@ -8,7 +8,7 @@ version = "1.0"
 description = "Volatile memory forensic analyser for Debian/Linux (requires root) — RAM dump, process-map viewer, ASCII + UTF-16 string miner, pattern search, entropy analysis, heap/stack inspector, network-artefact extraction, an IOC / YARA-lite scanner, SHA-256/MD5 integrity hashing, an offline .raw dump analyser, JSON/CSV/TXT reports, a chain-of-custody log and dry-run mode"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["memory", "forensics", "ram", "dump", "entropy", "ioc", "yara", "incident-response", "owlsec"]
 classifiers = [
