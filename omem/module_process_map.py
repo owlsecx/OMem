@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-import json
-from datetime import datetime
-
 from .banner import show_banner
 from .colours import C, SEP3, c, pause
-from .constants import REPORT_DIR
 from .input_helpers import _ask, _ask_yn
 from .logging_setup import logger
 from .process_helpers import _proc_name, get_process_maps, show_processes
 from .progress_bar import _human_bytes
-from .status_display import _err, _head, _hit, _ok
+from .report_files import save_reports
+from .status_display import _err, _head, _hit
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  MODULE 1 — PROCESS MAP VIEWER
@@ -56,15 +53,9 @@ def module_process_map():
     _hit("Readable bytes", _human_bytes(total_readable), C.GREEN)
 
     # Export?
-    if _ask_yn("Export map to JSON? (y/n)", "n"):
-        ts   = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out  = REPORT_DIR / f"procmap_{pid}_{ts}.json"
-        out.write_text(json.dumps({
-            "pid": pid, "name": _proc_name(pid),
-            "time": ts, "regions": maps,
-        }, indent=2), encoding="utf-8")
-        _ok(f"Map saved → {out}")
-        logger.info("PROCMAP_EXPORT pid=%s regions=%d path=%s", pid, len(maps), out)
+    if _ask_yn("Save the map? (y/n)", "n"):
+        save_reports(f"procmap_{pid}", "Memory map", {"pid": pid, "process": _proc_name(pid), "regions": len(maps), "readable": _human_bytes(total_readable)},
+                     ["Start", "End", "Perm", "Bytes", "Path"], [[hex(r["start"]), hex(r["end"]), r["perm"], r["size"], r["path"]] for r in maps])
 
     logger.info("PROCMAP_VIEW pid=%s regions=%d total_readable=%d",
                 pid, len(maps), total_readable)

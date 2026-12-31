@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-import json
 import math
 from collections import Counter
-from datetime import datetime
 
 from .banner import show_banner
 from .colours import C, SEP, SEP3, c, pause
-from .constants import REPORT_DIR
 from .input_helpers import _ask, _ask_int, _ask_yn
 from .logging_setup import logger
+from .memscan import readable_regions, region_pieces
 from .process_helpers import _proc_name, get_process_maps, show_processes
 from .progress_bar import ProgressBar, _human_bytes
-from .status_display import _err, _head, _hit, _info, _ok
+from .report_files import save_reports
+from .status_display import _err, _head, _hit, _info, _plain
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  MODULE 4 — ENTROPY ANALYSER
@@ -42,13 +41,15 @@ def module_entropy():
         _err("Cannot access process memory."); pause(); return
 
     name        = _proc_name(pid)
-    threshold   = float(_ask("Entropy threshold to flag (0.0–8.0)", "6.5"))
+    try:
+        threshold = float(_ask("Entropy threshold to flag (0.0–8.0)", "7.0"))
+    except ValueError:
+        _err("Not a number."); pause(); return
     sample_size = _ask_int("Sample size per region (KB)", 64, 4, 8192) * 1024
     perm_filter = _ask("Region permission filter (e.g. r-xp, or blank for readable)", "")
-    save_out    = _ask_yn("Export results to JSON? (y/n)", "y")
+    save_out    = _ask_yn("Save the results? (y/n)", "y")
 
-    readable    = [r for r in maps
-                   if "r" in r["perm"] and "vsyscall" not in r["path"]]
+    readable    = readable_regions(maps)
     if perm_filter:
         readable = [r for r in readable if r["perm"] == perm_filter]
 
@@ -57,16 +58,19 @@ def module_entropy():
 
     results   = []
     flagged   = 0
+    unread    = 0
     pbar      = ProgressBar(len(readable), "Scanning")
 
     try:
-        with open(f"/proc/{pid}/mem", "rb") as mem:
+        with open(f"/proc/{pid}/mem", "rb", buffering=0) as mem:
             for r in readable:
-                mem.seek(r["start"])
-                try:
-                    data = mem.read(min(sample_size, r["size"]))
-                except OSError:
-                    data = b""
+                data = b""
+                for _at, piece, _last in region_pieces(mem, {**r, "end": min(r["end"], r["start"] + sample_size)}, 1048576):
+                    data += piece
+                if not data:                    # not readable: no value instead of 0.0
+                    unread += 1
+                    pbar.update(1)
+                    continue
                 ent = _entropy(data)
                 entry = {
                     "start": hex(r["start"]),
@@ -85,7 +89,7 @@ def module_entropy():
 
     except PermissionError:
         _err("Permission denied."); pause(); return
-    except Exception as e:
+    except OSError as e:
         _err(f"Error: {e}"); pause(); return
 
     # Sort by entropy desc
@@ -104,23 +108,19 @@ def module_entropy():
               f"{c(r['perm'], C.DIM)}  "
               f"{c(r['size'], C.DIM):>12}  "
               f"{c(ent_str, ent_col):>16}  "
-              f"{c(r['path'][:30], C.DIM)}{flag}")
+              f"{c(_plain(r['path'])[:30], C.DIM)}{flag}")
     print(SEP3)
     _hit("Regions scanned", len(results))
+    if unread:
+        _hit("Not readable", unread, C.YELLOW)
     _hit("Flagged regions", flagged, C.RED if flagged else C.GREEN)
 
+    logger.info("ENTROPY_DONE pid=%s flagged=%d", pid, flagged)
     if save_out:
-        ts  = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out = REPORT_DIR / f"entropy_{pid}_{ts}.json"
-        out.write_text(json.dumps({
-            "pid": pid, "name": name, "time": ts,
-            "threshold": threshold, "flagged": flagged,
-            "results": results,
-        }, indent=2), encoding="utf-8")
-        _ok(f"Report saved → {out}")
-        logger.info("ENTROPY_DONE pid=%s flagged=%d path=%s", pid, flagged, out)
-    else:
-        logger.info("ENTROPY_DONE pid=%s flagged=%d", pid, flagged)
+        save_reports(f"entropy_{pid}", "Entropy", {"pid": pid, "process": name, "threshold": threshold, "sample": _human_bytes(sample_size) + " per region",
+                                                   "flagged": flagged, "regions": len(results), "not_readable": unread},
+                     ["Flagged", "Entropy", "Start", "End", "Perm", "Size", "Path"],
+                     [["yes" if r["flagged"] else "", r["entropy"], r["start"], r["end"], r["perm"], r["size"], r["path"]] for r in results])
     pause()
 
 

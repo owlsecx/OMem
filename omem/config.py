@@ -16,7 +16,6 @@ DEFAULTS = {
         "max_display_strings":  "500",
         "show_offsets":         "true",
         "wide_strings":         "true",
-        "color_output":         "true",
         "dry_run":              "false",
     },
     "paths": {
@@ -30,25 +29,36 @@ DEFAULTS = {
 }
 
 def _load_config() -> configparser.ConfigParser:
-    cfg = configparser.ConfigParser()
+    cfg = configparser.ConfigParser(interpolation=None)
     cfg.read_dict(DEFAULTS)
-    if CONFIG_FILE.exists():
+    try:
         cfg.read(CONFIG_FILE, encoding="utf-8")
-    else:
-        with open(CONFIG_FILE, "w") as f:
-            cfg.write(f)
+    except (configparser.Error, UnicodeDecodeError):      # damaged: the defaults are used
+        cfg = configparser.ConfigParser(interpolation=None)
+        cfg.read_dict(DEFAULTS)
     return cfg
 
 CFG = _load_config()
+
+# allowed range of every number
+LIMITS = {"min_string_len": (3, 256), "chunk_size": (65536, 268435456), "max_op_size_gb": (1, 100000), "max_display_strings": (0, 999999)}
 
 def _cfg(section: str, key: str, fallback=None):
     return CFG.get(section, key, fallback=str(fallback) if fallback is not None else "")
 
 def _cfgb(section: str, key: str, fallback=True) -> bool:
-    return CFG.getboolean(section, key, fallback=fallback)
+    try:
+        return CFG.getboolean(section, key, fallback=fallback)
+    except ValueError:
+        return fallback
 
 def _cfgi(section: str, key: str, fallback=0) -> int:
-    return CFG.getint(section, key, fallback=fallback)
+    try:
+        value = CFG.getint(section, key, fallback=fallback)
+    except ValueError:
+        return fallback
+    low, high = LIMITS.get(key, (value, value))
+    return min(max(value, low), high)
 
 
 # ═══════════════════════════════════════════════════════════════════════════

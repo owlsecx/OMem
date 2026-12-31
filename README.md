@@ -4,22 +4,24 @@
 RAM dump · process maps · string mining · pattern search · entropy · heap · network artefacts · IOC / YARA-lite</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OForensics"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OMem/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OMem/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Capture and analyse memory only on systems you own or are explicitly authorized to investigate. Live capture **requires root**. OMem keeps a chain-of-custody log of every action. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED USE ONLY.** Capture and analyse memory only on systems you own
+> or are explicitly authorized to investigate. Live capture **requires root**.
+> OMem keeps a chain-of-custody log of every action.
 
 ## 📌 Overview
 
@@ -49,18 +51,18 @@ can re-run the analysis on the captured dump later.
 - **Memory dump** — capture a process or region to a hashed `.raw`
 - **Entropy analyser** — flag encrypted / packed / compressed windows
 - **Network artefacts** — IPv4, URLs, hostnames, emails, crypto addresses
-- **IOC scanner** — built-in IOCs + custom YARA-lite rules
+- **IOC scanner** — built-in IOCs + custom YARA-lite rules, alerts and notes apart, private memory only
 - **Heap / stack inspector**
 - **Integrity** — SHA-256 / MD5 hashing of dumps and reports
 - **Offline mode** — analyse a saved `.raw` dump (`--offline`, may run without root)
-- **Reports** — JSON / CSV / TXT, chain-of-custody log, config persistence, dry-run
+- **Reports** — JSON / CSV / TXT and self-contained HTML pages, chain-of-custody log, config persistence, dry-run
 - Interactive menu TUI + non-interactive CLI (`--offline`, `--list-dumps`)
 
 ## ⚙️ Requirements
 
-- **Linux**
-- Prebuilt binary: nothing else needed
-- From source: Python 3.8+, standard library only
+- **OS:** Linux (Debian / Owl OS / Ubuntu / Kali / Arch)
+- **Python:** 3.8+
+- **Dependencies:** Python standard library only (no external pip packages required)
 
 ## 📥 Install
 
@@ -78,30 +80,40 @@ sudo OMem                                   # interactive menu (root for live ca
 OMem --list-dumps                           # list dumps under ~/.omem/dumps
 OMem --offline dump.raw --mode strings      # offline string mining (no root)
 OMem --offline dump.raw --mode entropy      # offline entropy windows
-OMem --offline dump.raw --mode ioc          # offline IOC scan
+OMem --offline dump.raw --mode ioc          # offline IOC scan (exit 3 on alerts)
+OMem --offline dump.raw --output strings.html    # all results as one page (.json .csv .txt)
 ```
 
 ## 🗂️ Project layout
 
 A Python package (`omem/`): `colours`, `constants`, `logging_setup`,
 `status_display`, `config`, `progress_bar`, `banner`, `input_helpers`,
-`forensic_warning`, `process_helpers`, `hash_helpers`, the module files
+`forensic_warning`, `process_helpers`, `hash_helpers`,
+`memscan`, `report_files`, `htmlkit`, `interrupt`, the module files
 (`module_process_map`, `module_string_miner`, `module_dump`, `module_entropy`,
 `module_network`, `module_ioc`, `module_heap`, `module_offline`,
 `module_reports`), `settings_editor`, `help`, `menu`, `cli` and `entry_point`.
+
+---
 
 ## 🤝 Feedback and security
 
 Report suspected vulnerabilities privately to **team@owlsec.org**. See the [security policy](https://github.com/owlsecx/owl-os/blob/main/SECURITY.md).
 
-For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OMem/issues).
+For non-security bugs and suggestions, [open an issue](https://github.com/owlsecx/OMem/issues). Pull requests are welcome.
 
-See [TRUST.md](https://github.com/owlsecx/owl-os/blob/main/TRUST.md) for release verification and licensing information.
+---
 
 ## 📦 Part of OwlSec Toolkit
 
 This tool is part of the [OwlSec collection](https://github.com/owlsecx/owl-os#tools) of 313 open-source tools. [Owl OS 1.0 Security Core](https://owlsec.org) includes 275+ original tools and 100+ industry-standard tools.
 
+🔗 [owlsec.org](https://owlsec.org)
+
+---
+
 ## ©️ License
 
-© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).
+© 2026 Khaled.s.Haddad / Owlsec LLC
+
+Released under the [GNU General Public License v3.0 only](LICENSE) (SPDX: `GPL-3.0-only`).

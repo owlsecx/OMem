@@ -7,7 +7,7 @@ from .colours import C, SEP3, c, pause
 from .constants import DUMP_DIR, REPORT_DIR
 from .input_helpers import _ask
 from .progress_bar import _human_bytes
-from .status_display import _err, _head, _hit, _info
+from .status_display import _err, _head, _hit, _info, _plain
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  MODULE 8 — REPORT BROWSER
@@ -54,13 +54,13 @@ def module_reports():
             ps    = 40
             while True:
                 for l in lines[page*ps:(page+1)*ps]:
-                    print(l)
+                    print(_plain(l))
                 if (page+1)*ps >= len(lines):
                     break
                 if input(c("\n  [↩] next page / q to quit > ", C.DIM)).lower() == "q":
                     break
                 page += 1
-        except Exception as e:
+        except (OSError, ValueError) as e:
             _err(f"Cannot read report: {e}")
     else:
         _info(f"Raw dump: {p}")

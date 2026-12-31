@@ -36,7 +36,7 @@ MENU = [
     ("7", "IOC Scanner",         module_ioc_scan,           "YARA-lite pattern matching"),
     ("8", "Heap / Stack",        module_heap_inspect,       "executable anonymous regions"),
     ("9", "Report Browser",      module_reports,            "view past reports & dumps"),
-    ("A", "Offline Dump",        module_offline_dump,       "analyse saved .raw dumps (v1.1)"),
+    ("A", "Offline Dump",        module_offline_dump,       "analyse saved .raw dumps"),
     ("S", "Settings",            module_settings,           "edit configuration"),
 ]
 

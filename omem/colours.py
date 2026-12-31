@@ -27,7 +27,8 @@ def c(text: str, *codes: str) -> str:
     return "".join(codes) + str(text) + C.RESET
 
 def clear():
-    os.system("cls" if os.name == "nt" else "clear")
+    if sys.stdout.isatty():
+        print("\033[H\033[2J\033[3J", end="", flush=True)
 
 def pause():
     input(c("\n  [↩] Press Enter to return…", C.YELLOW))

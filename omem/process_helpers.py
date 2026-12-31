@@ -8,29 +8,27 @@ from .colours import C, SEP3, c
 from .constants import DUMP_DIR
 from .logging_setup import logger
 from .progress_bar import _human_bytes
-from .status_display import _head, _info
+from .status_display import _head, _info, _plain
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  PROCESS HELPERS
 # ═══════════════════════════════════════════════════════════════════════════
 
-def _list_processes(limit: int = 40) -> list:
+def _list_processes() -> list:
     """Return list of (pid, name, cmdline, user, rss_kb) tuples."""
     procs = []
-    for pid_dir in sorted(Path("/proc").iterdir()):
-        if not pid_dir.name.isdigit():
-            continue
+    for pid_dir in sorted((d for d in Path("/proc").iterdir() if d.name.isdigit()), key=lambda d: int(d.name)):
         pid = pid_dir.name
         try:
             comm  = (pid_dir / "comm").read_text().strip()
-            cmd   = (pid_dir / "cmdline").read_bytes().replace(b"\x00", b" ").decode(errors="replace").strip()[:80]
+            cmd   = (pid_dir / "cmdline").read_bytes().replace(b"\x00", b" ").decode(errors="replace").strip()
             status = (pid_dir / "status").read_text()
             uid   = re.search(r"Uid:\s+(\d+)", status)
             uid   = uid.group(1) if uid else "?"
             vm_rss = re.search(r"VmRSS:\s+(\d+)", status)
             rss   = int(vm_rss.group(1)) if vm_rss else 0
             procs.append((pid, comm, cmd or comm, uid, rss))
-        except (PermissionError, FileNotFoundError):
+        except OSError:                         # ended meanwhile, or not ours
             continue
     return procs
 
@@ -46,9 +44,9 @@ def show_processes(filter_str: str = ""):
             continue
         rss_s = _human_bytes(rss * 1024)
         line  = (f"  {c(pid, C.CYAN):<18} "
-                 f"{c(name, C.WHITE):<28} "
+                 f"{c(_plain(name), C.WHITE):<28} "
                  f"{c(rss_s, C.LIME):>12}   "
-                 f"{c(cmd[:50], C.DIM)}")
+                 f"{c(_plain(cmd)[:50], C.DIM)}")
         print(line)
         shown += 1
     print(SEP3)
@@ -63,7 +61,7 @@ def get_process_maps(pid: str) -> list | None:
     regions = []
     try:
         for line in path.read_text().splitlines():
-            parts = line.split()
+            parts = line.split(None, 5)
             m = re.match(r"([0-9a-f]+)-([0-9a-f]+)", parts[0])
             if not m:
                 continue
@@ -71,10 +69,10 @@ def get_process_maps(pid: str) -> list | None:
                 "start": int(m.group(1), 16),
                 "end":   int(m.group(2), 16),
                 "perm":  parts[1] if len(parts) > 1 else "----",
-                "path":  parts[-1] if len(parts) > 5 else "[anon]",
+                "path":  parts[5].strip() if len(parts) > 5 else "[anon]",
                 "size":  int(m.group(2), 16) - int(m.group(1), 16),
             })
-    except PermissionError:
+    except OSError:
         return None
     return regions
 

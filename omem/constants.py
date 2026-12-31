@@ -9,7 +9,7 @@ from pathlib import Path
 # ═══════════════════════════════════════════════════════════════════════════
 
 TOOL        = "OMem"
-VERSION     = "v1.0"
+VERSION     = "2.0.0"
 DEV         = "khaled.s.haddad"
 SITE        = "owlsec.org"
 YEAR        = "2026"
@@ -21,8 +21,21 @@ LOG_FILE    = BASE_DIR / "omem_forensic.log"
 CONFIG_FILE = BASE_DIR / "omem.ini"
 YARA_DIR    = BASE_DIR / "yara_rules"
 
-for _d in (BASE_DIR, DUMP_DIR, REPORT_DIR, YARA_DIR):
-    _d.mkdir(parents=True, exist_ok=True)
+os.umask(0o077)                                 # dumps hold passwords: only for the owner
+
+
+def make_dirs() -> str:
+    """Create the working directories; returns the reason when that fails."""
+    try:
+        for d in (BASE_DIR, DUMP_DIR, REPORT_DIR, YARA_DIR):
+            d.mkdir(parents=True, exist_ok=True)
+        BASE_DIR.chmod(0o700)
+    except OSError as e:
+        return f"{BASE_DIR}: {e.strerror or e}"
+    return ""
+
+
+HOME_PROBLEM = make_dirs()
 
 _SAFE_NAME_RE = re.compile(r"[^A-Za-z0-9._+-]+")
 

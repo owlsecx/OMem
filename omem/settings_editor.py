@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from .banner import show_banner
 from .colours import C, SEP3, c, pause
-from .config import CFG, _cfg
+from .config import CFG, LIMITS, _cfg
 from .constants import CONFIG_FILE
 from .input_helpers import _ask
 from .logging_setup import logger
@@ -44,9 +44,18 @@ def module_settings():
     sec, key, desc = keys[idx]
     current = _cfg(sec, key)
     new_val  = _ask(f"New value for '{key}'", current)
+    if key in LIMITS:
+        low, high = LIMITS[key]
+        if not new_val.isdigit() or not low <= int(new_val) <= high:
+            _err(f"Must be a number from {low} to {high}."); pause(); return
+    elif new_val.lower() not in ("true", "false"):
+        _err("Must be true or false."); pause(); return
     CFG.set(sec, key, new_val)
-    with open(CONFIG_FILE, "w") as f:
-        CFG.write(f)
+    try:
+        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+            CFG.write(f)
+    except OSError as e:
+        _err(f"Not saved: {e}"); pause(); return
     _ok(f"'{key}' updated to '{new_val}'")
     logger.info("CONFIG_CHANGE key=%s old=%s new=%s", key, current, new_val)
     pause()

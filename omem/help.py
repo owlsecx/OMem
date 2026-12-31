@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .constants import VERSION
 from .banner import show_banner
 from .colours import C, c, pause
 
@@ -11,7 +12,7 @@ def show_help():
     show_banner()
     print(c(f"""
   ╔{'═'*68}╗
-  ║{'OMem  v1.1  —  Help':^68}║
+  ║{'OMem  '+VERSION+'  —  Help':^68}║
   ╠{'═'*68}╣
   ║{'':68}║
   ║  PURPOSE                                                           ║
@@ -28,11 +29,16 @@ def show_help():
   ║  7  IOC Scanner         — YARA-lite built-in + custom rules        ║
   ║  8  Heap/Stack Inspector — detect executable anonymous regions     ║
   ║  9  Report Browser      — view past JSON reports and dump meta     ║
+  ║  A  Offline Dump        — analyse a saved .raw dump                ║
   ║  S  Settings            — edit configuration                       ║
   ║{'':68}║
   ║  CUSTOM IOC RULES                                                  ║
   ║  Drop JSON files in ~/.omem/yara_rules/ with format:              ║
-  ║    {{ "name": "Rule Name", "patterns": ["pattern1", …] }}          ║
+  ║    {{ "name": "Rule", "patterns": ["pattern1"], "level": "NOTE" }}   ║
+  ║{'':68}║
+  ║  COMMAND LINE                                                      ║
+  ║  --offline DUMP --mode strings|entropy|ioc  [--output FILE]        ║
+  ║  --list-dumps    --version    --help                               ║
   ║{'':68}║
   ║  FILES                                                             ║
   ║  Config  →  ~/.omem/omem.ini                                       ║

@@ -2,6 +2,12 @@ from __future__ import annotations
 
 from .colours import C, c
 
+_CONTROL = {c: "·" for c in (*range(32), *range(127, 160))}
+
+def _plain(text) -> str:
+    """Memory and process names may hold characters that change the terminal."""
+    return str(text).translate(_CONTROL)
+
 def _ok(msg):    print(f"  {c('[✔]', C.GREEN)}  {msg}")
 def _warn(msg):  print(f"  {c('[!]', C.ORANGE)}  {msg}")
 def _err(msg):   print(f"  {c('[✘]', C.RED)}  {msg}")
